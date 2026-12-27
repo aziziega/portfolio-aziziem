@@ -1,8 +1,19 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { config } from "../config";
 import "./MyWorks.css";
 
 const MyWorks = () => {
+  useEffect(() => {
+    document.title =
+      "Selected Works — Azizi Egatri Mu'thi | Frontend Developer Portfolio";
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta)
+      meta.setAttribute(
+        "content",
+        "Selected works of Azizi Egatri Mu'thi — 3D portfolio, fleet management dashboards, booking apps and interactive web experiences."
+      );
+  }, []);
   return (
     <div className="myworks-page">
       <div className="myworks-header">
