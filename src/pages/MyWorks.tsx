@@ -6,7 +6,7 @@ import "./MyWorks.css";
 const MyWorks = () => {
   useEffect(() => {
     document.title =
-      "Selected Works — Azizi Egatri Mu'thi | Full-Stack Vibe Engineer";
+      "Projects — Azizi Egatri Mu'thi | Full-Stack Vibe Engineer";
     const meta = document.querySelector('meta[name="description"]');
     if (meta)
       meta.setAttribute(
