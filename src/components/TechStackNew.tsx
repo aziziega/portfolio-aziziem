@@ -55,6 +55,7 @@ const TechStackNew = () => {
           loop
           muted
           playsInline
+          preload="none"
           className="techstack-video"
         >
           <source src="/video/video.webm" type="video/webm" />

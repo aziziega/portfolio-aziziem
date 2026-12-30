@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { RefObject, useEffect, useRef } from "react";
 import * as THREE from "three";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -20,8 +20,11 @@ import { configurePantsMaterial, attachSockCuffs } from "./utils/socks";
 import setupInteractiveSmile, { MouthController } from "./utils/mouthController";
 import configureFaceMaterial from "./utils/lips";
 
-const Scene = () => {
-  const canvasDiv = useRef<HTMLDivElement | null>(null);
+interface SceneProps {
+  canvasDiv: RefObject<HTMLDivElement>;
+}
+
+const Scene = ({ canvasDiv }: SceneProps) => {
   const hoverDivRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,6 +36,7 @@ const Scene = () => {
     let cleanupCharTimeline: (() => void) | undefined;
     let cleanupAllTimeline: (() => void) | undefined;
     let introCameraTween: gsap.core.Tween | null = null;
+    let introFadeTween: gsap.core.Tween | null = null;
 
     if (canvasDiv.current) {
       // Pastikan membersihkan canvas lama jika ada (mencegah penumpukan canvas saat HMR / remount)
@@ -53,6 +57,7 @@ const Scene = () => {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1;
+      renderer.domElement.style.opacity = "0";
       canvasDiv.current.appendChild(renderer.domElement);
 
       const camera = new THREE.PerspectiveCamera(14.5, aspect, 0.1, 1000);
@@ -178,6 +183,16 @@ const Scene = () => {
         light.turnOnLights();
         animations.startIntro();
 
+        introFadeTween = gsap.to(renderer.domElement, {
+          opacity: 1,
+          duration: window.scrollY < 40 ? 1.15 : 0.6,
+          ease: "power2.out",
+          overwrite: "auto",
+          onComplete: () => {
+            renderer.domElement.style.willChange = "auto";
+          },
+        });
+
         if (window.scrollY < 40) {
           camera.position.z = 31;
           introCameraTween = gsap.to(camera.position, {
@@ -290,6 +305,7 @@ const Scene = () => {
         isMounted = false;
         observer.disconnect();
         introCameraTween?.kill();
+        introFadeTween?.kill();
         window.removeEventListener("scroll", onScrollInterruptFlyIn);
         cleanupCharTimeline?.();
         cleanupAllTimeline?.();
@@ -319,16 +335,11 @@ const Scene = () => {
   }, []);
 
   return (
-    <div className="character-container">
-      <div className="character-model" ref={canvasDiv}>
-        <div className="character-rim"></div>
-        <div
-          className="character-hover"
-          ref={hoverDivRef}
-          data-cursor="disable"
-        ></div>
-      </div>
-    </div>
+    <div
+      className="character-hover"
+      ref={hoverDivRef}
+      data-cursor="disable"
+    ></div>
   );
 };
 

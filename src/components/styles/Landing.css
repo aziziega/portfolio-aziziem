@@ -162,6 +162,8 @@
   position: relative;
   pointer-events: none;
   z-index: 2;
+  opacity: 0;
+  will-change: opacity;
 }
 .character-hover {
   position: absolute;

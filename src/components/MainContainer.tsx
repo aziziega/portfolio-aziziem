@@ -1,4 +1,4 @@
-import { PropsWithChildren, useEffect } from "react";
+import { PropsWithChildren, useEffect, useLayoutEffect } from "react";
 import About from "./About";
 import Career from "./Career";
 import Contact from "./Contact";
@@ -14,15 +14,34 @@ import { initialFX } from "./utils/initialFX";
 import "../utils/soundEffects";
 
 const MainContainer = ({ children }: PropsWithChildren) => {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const cleanupFX = initialFX();
-    const resizeHandler = () => {
-      setSplitText();
-    };
-    resizeHandler();
-    window.addEventListener("resize", resizeHandler);
     return () => {
       cleanupFX?.();
+    };
+  }, []);
+
+  useEffect(() => {
+    let resizeTimer: number | undefined;
+    const idleTimer = window.setTimeout(() => {
+      setSplitText();
+    }, 1050);
+
+    const resizeHandler = () => {
+      if (resizeTimer !== undefined) {
+        clearTimeout(resizeTimer);
+      }
+      resizeTimer = window.setTimeout(() => {
+        setSplitText();
+      }, 150);
+    };
+
+    window.addEventListener("resize", resizeHandler);
+    return () => {
+      clearTimeout(idleTimer);
+      if (resizeTimer !== undefined) {
+        clearTimeout(resizeTimer);
+      }
       window.removeEventListener("resize", resizeHandler);
     };
   }, []);

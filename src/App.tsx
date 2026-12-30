@@ -3,9 +3,9 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import RouteTracker from "./components/RouteTracker";
+import CharacterModel from "./components/Character";
 import "./App.css";
 
-const CharacterModel = lazy(() => import("./components/Character"));
 const MainContainer = lazy(() => import("./components/MainContainer"));
 const MyWorks = lazy(() => import("./pages/MyWorks"));
 
@@ -19,9 +19,7 @@ const App = () => {
             <main className="main-body">
               <Suspense>
                 <MainContainer>
-                  <Suspense>
-                    <CharacterModel />
-                  </Suspense>
+                  <CharacterModel />
                 </MainContainer>
               </Suspense>
             </main>

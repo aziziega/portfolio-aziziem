@@ -13,49 +13,47 @@ const Work = () => {
     // Disable pinning on mobile and portrait tablet to allow smooth vertical scrolling
     if (window.innerWidth <= 900) return;
 
-    let translateX: number = 0;
-
-    function setTranslateX() {
+    const getTranslateX = () => {
       const box = document.getElementsByClassName("work-box");
-      if (box.length === 0) return;
-      const rectLeft = document
-        .querySelector(".work-container")!
-        .getBoundingClientRect().left;
+      const container = document.querySelector(".work-container");
+      if (box.length === 0 || !container || !box[0].parentElement) return 0;
+      const rectLeft = container.getBoundingClientRect().left;
       const rect = box[0].getBoundingClientRect();
-      const parentWidth = box[0].parentElement!.getBoundingClientRect().width;
-      let padding: number =
-        parseInt(window.getComputedStyle(box[0]).padding) / 2;
-      translateX = rect.width * box.length - (rectLeft + parentWidth) + padding;
-    }
+      const parentWidth = box[0].parentElement.getBoundingClientRect().width;
+      const padding = (parseFloat(window.getComputedStyle(box[0]).paddingTop) || 0) / 2;
+      return Math.max(0, rect.width * box.length - (rectLeft + parentWidth) + padding);
+    };
 
-    setTranslateX();
+    const ctx = gsap.context(() => {
+      const timeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: ".work-section",
+          start: "top top",
+          end: () => `+=${getTranslateX()}`,
+          scrub: 1,
+          pin: true,
+          pinSpacing: true,
+          anticipatePin: 1,
+          id: "work",
+          invalidateOnRefresh: true,
+        },
+      });
 
-    let timeline = gsap.timeline({
-      scrollTrigger: {
-        trigger: ".work-section",
-        start: "top top",
-        end: `+=${translateX}`,
-        scrub: 1,
-        pin: true,
-        pinSpacing: true,
-        anticipatePin: 1,
-        id: "work",
-        invalidateOnRefresh: true,
-      },
+      timeline.to(".work-flex", {
+        x: () => -getTranslateX(),
+        ease: "none",
+      });
     });
 
-    timeline.to(".work-flex", {
-      x: -translateX,
-      ease: "none",
-    });
-
-    // Refresh ScrollTrigger after layout settles
-    ScrollTrigger.refresh();
+    // Refresh ScrollTrigger after initial hero animation settles
+    const refreshTimer = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 1050);
 
     // Clean up
     return () => {
-      timeline.kill();
-      ScrollTrigger.getById("work")?.kill();
+      clearTimeout(refreshTimer);
+      ctx.revert();
     };
   }, []);
   return (

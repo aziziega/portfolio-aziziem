@@ -27,15 +27,15 @@ export function initialFX() {
 
     gsap.fromTo(
       landingText.chars,
-      { opacity: 0, y: 80, filter: "blur(5px)" },
+      { opacity: 0, y: 55 },
       {
         opacity: 1,
-        duration: 1.0,
-        filter: "blur(0px)",
-        ease: "power3.inOut",
         y: 0,
-        stagger: 0.025,
-        delay: 0.1,
+        duration: 0.85,
+        ease: "power3.out",
+        stagger: 0.02,
+        delay: 0.08,
+        force3D: true,
       }
     );
 
@@ -47,27 +47,28 @@ export function initialFX() {
 
     gsap.fromTo(
       [...landingText2.chars, ...landingText4.chars],
-      { opacity: 0, y: 80, filter: "blur(5px)" },
+      { opacity: 0, y: 55 },
       {
         opacity: 1,
-        duration: 1.0,
-        filter: "blur(0px)",
-        ease: "power3.inOut",
         y: 0,
-        stagger: 0.025,
-        delay: 0.1,
+        duration: 0.85,
+        ease: "power3.out",
+        stagger: 0.02,
+        delay: 0.08,
+        force3D: true,
       }
     );
 
     gsap.fromTo(
       ".landing-info-h2",
-      { opacity: 0, y: 30 },
+      { opacity: 0, y: 24 },
       {
         opacity: 1,
-        duration: 0.9,
-        ease: "power1.inOut",
         y: 0,
-        delay: 0.3,
+        duration: 0.75,
+        ease: "power2.out",
+        delay: 0.22,
+        force3D: true,
       }
     );
     gsap.fromTo(
@@ -75,9 +76,9 @@ export function initialFX() {
       { opacity: 0 },
       {
         opacity: 1,
-        duration: 0.9,
-        ease: "power1.inOut",
-        delay: 0.05,
+        duration: 0.75,
+        ease: "power2.out",
+        delay: 0.04,
       }
     );
 
@@ -102,27 +103,29 @@ function LoopText(Text1: SplitText, Text2: SplitText) {
 
   tl.fromTo(
     Text2.chars,
-    { opacity: 0, y: 80 },
+    { opacity: 0, y: 65 },
     {
       opacity: 1,
-      duration: 1.2,
+      duration: 0.9,
       ease: "power3.inOut",
       y: 0,
-      stagger: 0.08,
+      stagger: 0.045,
       delay: delay,
+      force3D: true,
     },
     0
   )
     .fromTo(
       Text1.chars,
-      { opacity: 0, y: 80 },
+      { opacity: 0, y: 65 },
       {
         opacity: 1,
-        duration: 1.2,
+        duration: 0.9,
         ease: "power3.inOut",
         y: 0,
-        stagger: 0.08,
+        stagger: 0.045,
         delay: delay2,
+        force3D: true,
       },
       1
     )
@@ -131,11 +134,12 @@ function LoopText(Text1: SplitText, Text2: SplitText) {
       { opacity: 1, y: 0 },
       {
         opacity: 0,
-        y: -80,
-        duration: 1.2,
+        y: -65,
+        duration: 0.9,
         ease: "power3.inOut",
-        stagger: 0.08,
+        stagger: 0.045,
         delay: delay,
+        force3D: true,
       },
       0
     )
@@ -143,11 +147,12 @@ function LoopText(Text1: SplitText, Text2: SplitText) {
       Text2.chars,
       {
         opacity: 0,
-        y: -80,
-        duration: 1.2,
+        y: -65,
+        duration: 0.9,
         ease: "power3.inOut",
-        stagger: 0.08,
+        stagger: 0.045,
         delay: delay2,
+        force3D: true,
       },
       1
     );
