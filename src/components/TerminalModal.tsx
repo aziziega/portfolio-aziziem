@@ -48,7 +48,7 @@ export const TerminalModal: React.FC<TerminalModalProps> = ({ isOpen, onClose })
             {"  "}
             <span className="code-key">"name"</span>: <span className="code-str">"Azizi Egatri Mu'thi"</span>,{"\n"}
             {"  "}
-            <span className="code-key">"title"</span>: <span className="code-str">"AI & Full-Stack Developer"</span>,{"\n"}
+            <span className="code-key">"title"</span>: <span className="code-str">"Full-Stack Vibe Engineer"</span>,{"\n"}
             {"  "}
             <span className="code-key">"location"</span>: <span className="code-str">"Jakarta, Indonesia (GMT+7)"</span>,{"\n"}
             {"  "}
@@ -71,7 +71,7 @@ export const TerminalModal: React.FC<TerminalModalProps> = ({ isOpen, onClose })
               <span className="cv-icon">📄</span>
               <div>
                 <div className="cv-name">CV-Azizi Egatri Mu'thi.pdf</div>
-                <div className="cv-desc">Official Resume • Full-Stack & AI Engineer</div>
+                <div className="cv-desc">Official Resume • Full-Stack Vibe Engineer</div>
               </div>
             </div>
             <div className="terminal-cv-actions">
@@ -217,7 +217,7 @@ export const TerminalModal: React.FC<TerminalModalProps> = ({ isOpen, onClose })
           <div className="terminal-res">
             Email: <a href="mailto:aziziegatrim@gmail.com" className="text-highlight">aziziegatrim@gmail.com</a> <br />
             GitHub: <a href="https://github.com/aziziega" target="_blank" rel="noreferrer" className="text-highlight">github.com/aziziega</a> <br />
-            LinkedIn: <a href="https://linkedin.com/in/aziziegatrim" target="_blank" rel="noreferrer" className="text-highlight">linkedin.com/in/aziziegatrim</a>
+            LinkedIn: <a href="https://www.linkedin.com/in/aziziegatrim/" target="_blank" rel="noreferrer" className="text-highlight">linkedin.com/in/aziziegatrim</a>
           </div>
         );
         break;

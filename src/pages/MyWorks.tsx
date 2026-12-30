@@ -6,12 +6,12 @@ import "./MyWorks.css";
 const MyWorks = () => {
   useEffect(() => {
     document.title =
-      "Selected Works — Azizi Egatri Mu'thi | Frontend Developer Portfolio";
+      "Selected Works — Azizi Egatri Mu'thi | Full-Stack Vibe Engineer";
     const meta = document.querySelector('meta[name="description"]');
     if (meta)
       meta.setAttribute(
         "content",
-        "Selected works of Azizi Egatri Mu'thi — 3D portfolio, fleet management dashboards, booking apps and interactive web experiences."
+        "Selected works of Azizi Egatri Mu'thi — LineUp Gym, FleetGem, E-Medical Record, IPM KUKAR Portal, Liat Duit, and interactive 3D web experiences."
       );
   }, []);
   return (

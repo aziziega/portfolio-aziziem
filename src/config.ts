@@ -2,8 +2,8 @@ export const config = {
     developer: {
         name: "Azizi EM",
         fullName: "Azizi Egatri Mu'thi",
-        title: "AI & Full-Stack Developer",
-        description: "AI & Full-Stack Developer building intelligent systems and modern web applications. Passionate about machine learning, deep learning, and creating next-gen autonomous agents."
+        title: "Full-Stack Vibe Engineer",
+        description: "Full-Stack Vibe Engineer building scalable web applications, intelligent systems, and modern digital experiences. Passionate about agentic workflows, machine learning, and creating next-gen autonomous agents."
     },
     social: {
         github: "aziziega",
@@ -12,7 +12,7 @@ export const config = {
     },
     about: {
         title: "About Me",
-        description: "I'm a Full-Stack Vibe Engineer from Indonesia. building scalable web applications, end-to-end web solutions. I turn complex ideas into practical, intuitive digital experiences using Next.js And TypeScript. Currently exploring AI Agents like personal assistants, with a strong focus on automation, problem-solving, and continuous learning."
+        description: "I'm a Full-Stack Vibe Engineer from Indonesia, building scalable web applications and end-to-end web solutions. I turn complex ideas into practical, intuitive digital experiences using Next.js and TypeScript. Currently exploring AI Agents like personal assistants, with a strong focus on automation, problem-solving, and continuous learning."
     },
     experiences: [
         {
@@ -90,7 +90,7 @@ export const config = {
     contact: {
         email: "aziziegatrim@gmail.com",
         github: "https://github.com/aziziega",
-        linkedin: "https://linkedin.com/in/aziziegatrim",
+        linkedin: "https://www.linkedin.com/in/aziziegatrim/",
         twitter: "https://x.com/AziZiega",
         instagram: "https://www.instagram.com/azizi.ega"
     },
