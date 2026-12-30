@@ -10,16 +10,19 @@ import WhatIDo from "./WhatIDo";
 import Work from "./Work";
 import TechStackNew from "./TechStackNew";
 import setSplitText from "./utils/splitText";
+import { initialFX } from "./utils/initialFX";
 import "../utils/soundEffects";
 
 const MainContainer = ({ children }: PropsWithChildren) => {
   useEffect(() => {
+    const cleanupFX = initialFX();
     const resizeHandler = () => {
       setSplitText();
     };
     resizeHandler();
     window.addEventListener("resize", resizeHandler);
     return () => {
+      cleanupFX?.();
       window.removeEventListener("resize", resizeHandler);
     };
   }, []);

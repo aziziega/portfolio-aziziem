@@ -7,7 +7,6 @@ import "./App.css";
 const CharacterModel = lazy(() => import("./components/Character"));
 const MainContainer = lazy(() => import("./components/MainContainer"));
 const MyWorks = lazy(() => import("./pages/MyWorks"));
-import { LoadingProvider } from "./context/LoadingProvider";
 
 const App = () => {
   return (
@@ -16,7 +15,7 @@ const App = () => {
         <Route
           path="/"
           element={
-            <LoadingProvider>
+            <main className="main-body">
               <Suspense>
                 <MainContainer>
                   <Suspense>
@@ -24,7 +23,7 @@ const App = () => {
                   </Suspense>
                 </MainContainer>
               </Suspense>
-            </LoadingProvider>
+            </main>
           }
         />
         <Route

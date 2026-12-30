@@ -6,9 +6,10 @@ export function setCharTimeline(
   camera: THREE.PerspectiveCamera
 ) {
   let intensity: number = 0;
-  setInterval(() => {
+  const intensityTimer = window.setInterval(() => {
     intensity = Math.random();
   }, 200);
+  const timelines: gsap.core.Timeline[] = [];
   const tl1 = gsap.timeline({
     scrollTrigger: {
       trigger: ".landing-section",
@@ -36,6 +37,7 @@ export function setCharTimeline(
       invalidateOnRefresh: true,
     },
   });
+  timelines.push(tl1, tl2, tl3);
   let screenLight: any, monitor: any;
   character?.children.forEach((object: any) => {
     if (object.name === "Plane004") {
@@ -52,11 +54,14 @@ export function setCharTimeline(
       object.material.transparent = true;
       object.material.opacity = 0;
       object.material.emissive.set("#C8BFFF");
-      gsap.timeline({ repeat: -1, repeatRefresh: true }).to(object.material, {
-        emissiveIntensity: () => intensity * 8,
-        duration: () => Math.random() * 0.6,
-        delay: () => Math.random() * 0.1,
-      });
+      const screenLightTl = gsap
+        .timeline({ repeat: -1, repeatRefresh: true })
+        .to(object.material, {
+          emissiveIntensity: () => intensity * 8,
+          duration: () => Math.random() * 0.6,
+          delay: () => Math.random() * 0.1,
+        });
+      timelines.push(screenLightTl);
       screenLight = object;
     }
   });
@@ -104,7 +109,14 @@ export function setCharTimeline(
         .fromTo(
           ".character-rim",
           { opacity: 1, scaleX: 1.4 },
-          { opacity: 0, scale: 0, y: "-70%", duration: 5, delay: 2 },
+          {
+            opacity: 0,
+            scale: 0,
+            y: "-70%",
+            duration: 5,
+            delay: 2,
+            immediateRender: false,
+          },
           0.3
         );
 
@@ -128,8 +140,18 @@ export function setCharTimeline(
         },
       });
       tM2.to(".what-box-in", { display: "flex", duration: 0.1, delay: 0 }, 0);
+      timelines.push(tM2);
     }
   }
+
+  return () => {
+    window.clearInterval(intensityTimer);
+    timelines.forEach((tl) => {
+      tl.scrollTrigger?.kill();
+      tl.kill();
+    });
+    gsap.set(".character-model", { clearProps: "transform,pointerEvents" });
+  };
 }
 
 export function setAllTimeline() {
@@ -188,4 +210,9 @@ export function setAllTimeline() {
       0
     );
   }
+
+  return () => {
+    careerTimeline.scrollTrigger?.kill();
+    careerTimeline.kill();
+  };
 }

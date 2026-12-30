@@ -1,9 +1,11 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import setCharacter from "./utils/character";
 import setLighting from "./utils/lighting";
-import { useLoading } from "../../context/LoadingProvider";
 import handleResize from "./utils/resizeUtils";
+import { setCharTimeline, setAllTimeline } from "../utils/GsapScroll";
 import {
   handleMouseMove,
   handleTouchEnd,
@@ -11,7 +13,6 @@ import {
   handleTouchMove,
 } from "./utils/mouseUtils";
 import setAnimations from "./utils/animationUtils";
-import { setProgress } from "../Loading";
 import createGlasses from "./utils/glasses";
 import createMacbook from "./utils/macbook";
 import loadCustomHair from "./utils/hairLoader";
@@ -22,13 +23,16 @@ import configureFaceMaterial from "./utils/lips";
 const Scene = () => {
   const canvasDiv = useRef<HTMLDivElement | null>(null);
   const hoverDivRef = useRef<HTMLDivElement>(null);
-  const { setLoading } = useLoading();
 
   useEffect(() => {
     let isMounted = true;
-    let animId: number;
+    let isSceneVisible = true;
+    let animId = 0;
     let characterModel: THREE.Object3D | null = null;
     let mouthCtrl: MouthController | null = null;
+    let cleanupCharTimeline: (() => void) | undefined;
+    let cleanupAllTimeline: (() => void) | undefined;
+    let introCameraTween: gsap.core.Tween | null = null;
 
     if (canvasDiv.current) {
       // Pastikan membersihkan canvas lama jika ada (mencegah penumpukan canvas saat HMR / remount)
@@ -65,10 +69,10 @@ const Scene = () => {
       const clock = new THREE.Clock();
 
       const light = setLighting(scene);
-      let progress = setProgress((value) => setLoading(value));
       const { loadCharacter } = setCharacter(renderer, scene, camera);
 
-      loadCharacter().then((gltf) => {
+      loadCharacter()
+        .then((gltf) => {
         // Guard: jika komponen sudah di-unmount saat model selesai di-load, batalkan penambahan ke scene
         if (!isMounted || !gltf) return;
 
@@ -168,13 +172,24 @@ const Scene = () => {
           loadCustomHair(headBone, character);
         }
         screenLight = character.getObjectByName("screenlight") || null;
-        progress.loaded().then(() => {
-          setTimeout(() => {
-            if (!isMounted) return;
-            light.turnOnLights();
-            animations.startIntro();
-          }, 2500);
-        });
+        cleanupCharTimeline = setCharTimeline(character, camera);
+        cleanupAllTimeline = setAllTimeline();
+        ScrollTrigger.refresh();
+        light.turnOnLights();
+        animations.startIntro();
+
+        if (window.scrollY < 40) {
+          camera.position.z = 31;
+          introCameraTween = gsap.to(camera.position, {
+            z: 24.7,
+            duration: 1.15,
+            ease: "power3.out",
+            overwrite: "auto",
+          });
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load 3D character:", err);
       });
 
       const onResize = () => {
@@ -214,8 +229,19 @@ const Scene = () => {
         landingDiv.addEventListener("touchstart", onTouchStart);
         landingDiv.addEventListener("touchend", onTouchEnd);
       }
+      const onScrollInterruptFlyIn = () => {
+        if (introCameraTween && window.scrollY >= 40) {
+          introCameraTween.kill();
+          introCameraTween = null;
+        }
+      };
+      window.addEventListener("scroll", onScrollInterruptFlyIn, { passive: true });
+
       const animate = () => {
-        if (!isMounted) return;
+        if (!isMounted || !isSceneVisible) {
+          animId = 0;
+          return;
+        }
         animId = requestAnimationFrame(animate);
         const delta = clock.getDelta();
         if (mixer) {
@@ -236,13 +262,46 @@ const Scene = () => {
         }
         renderer.render(scene, camera);
       };
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries[0]?.isIntersecting ?? true;
+          if (visible && !isSceneVisible) {
+            isSceneVisible = true;
+            clock.getDelta();
+            if (!animId && isMounted) {
+              animate();
+            }
+          } else if (!visible && isSceneVisible) {
+            isSceneVisible = false;
+            if (animId) {
+              cancelAnimationFrame(animId);
+              animId = 0;
+            }
+          }
+        },
+        { threshold: 0 }
+      );
+      observer.observe(canvasDiv.current);
+
       animate();
 
       return () => {
         isMounted = false;
+        observer.disconnect();
+        introCameraTween?.kill();
+        window.removeEventListener("scroll", onScrollInterruptFlyIn);
+        cleanupCharTimeline?.();
+        cleanupAllTimeline?.();
         mouthCtrl?.cleanup();
-        progress.clear();
-        cancelAnimationFrame(animId);
+        const rimEl = canvasDiv.current?.querySelector(".character-rim");
+        if (rimEl) {
+          rimEl.classList.remove("rim-ready");
+          gsap.set(rimEl, { clearProps: "all" });
+        }
+        if (animId) {
+          cancelAnimationFrame(animId);
+        }
         clearTimeout(debounce);
         scene.clear();
         renderer.dispose();
